@@ -1,0 +1,29 @@
+services:
+  db:
+    image: mariadb:10.11
+    container_name: a3-db
+    restart: unless-stopped
+    command: --innodb-buffer-pool-size=64M
+    environment:
+      MARIADB_ROOT_PASSWORD: rootpass123
+      MARIADB_DATABASE: tasksdb
+      MARIADB_USER: appuser
+      MARIADB_PASSWORD: apppass123
+    volumes:
+      - a3-dbdata:/var/lib/mysql
+      - ./db-init:/docker-entrypoint-initdb.d
+  web:
+    build: .
+    container_name: a3-web
+    restart: unless-stopped
+    depends_on:
+      - db
+    ports:
+      - "8500:80"
+    environment:
+      DB_HOST: db
+      DB_USER: appuser
+      DB_PASS: apppass123
+      DB_NAME: tasksdb
+volumes:
+  a3-dbdata:
